@@ -3420,17 +3420,23 @@ function dbSelectType(el, val) {
     ">
     <!-- Mentor -->
     <label for="mentorInput" style="font-size:13px; color:#555;">Nama Mentor <span style="color:#e74c3c;">*</span></label>
-    <input id="mentorInput" list="daftarMentorList" type="text" placeholder="Ketik nama mentor terdaftar..." required style="
-      width:100%;
-      padding:8px 10px;
-      margin-top:6px;
-      margin-bottom:10px;
-      border-radius:8px;
-      border:1px solid #ddd;
-      box-sizing:border-box;
-      font-size:14px;
-    ">
-    <datalist id="daftarMentorList"></datalist>
+    <div style="position:relative;">
+      <input id="mentorInput" type="text" autocomplete="off" placeholder="Ketik nama mentor terdaftar..." required style="
+        width:100%;
+        padding:8px 10px;
+        margin-top:6px;
+        margin-bottom:10px;
+        border-radius:8px;
+        border:1px solid #ddd;
+        box-sizing:border-box;
+        font-size:14px;
+      ">
+      <div id="mentorSaran" style="
+        display:none; position:absolute; left:0; right:0; top:100%; margin-top:-8px;
+        background:#fff; border:1px solid #ddd; border-radius:8px;
+        box-shadow:0 4px 12px rgba(0,0,0,.12); z-index:50; max-height:180px; overflow-y:auto;
+      "></div>
+    </div>
     <small id="mentorHint" style="display:block; margin:-6px 0 10px; font-size:11px; color:#999;"></small>
 
     <!-- Skor / Kill -->
@@ -8460,15 +8466,49 @@ function openLombaForm(){
   cekDanTampilkanPanelMentor();
 }
 
+let DAFTAR_NAMA_MENTOR = [];
+const MIN_HURUF_SARAN = 2;
+const MAKS_SARAN = 5;
+
 function muatDaftarNamaUntukMentor(){
   gsRun
-    .withSuccessHandler(namaList => {
-      const dl = document.getElementById('daftarMentorList');
-      dl.innerHTML = namaList.map(n => `<option value="${n}">`).join('');
-    })
+    .withSuccessHandler(namaList => { DAFTAR_NAMA_MENTOR = namaList || []; })
     .withFailureHandler(err => console.error('Gagal muat daftar nama:', err))
     .getDaftarNamaUser();
 }
+
+function tampilkanSaranMentor(){
+  const input = document.getElementById('mentorInput');
+  const box = document.getElementById('mentorSaran');
+  const q = input.value.trim().toLowerCase();
+
+  if (q.length < MIN_HURUF_SARAN) { box.style.display = 'none'; return; }
+
+  const cocok = DAFTAR_NAMA_MENTOR
+    .filter(n => String(n).toLowerCase().includes(q) && String(n).toLowerCase() !== q)
+    .slice(0, MAKS_SARAN);
+
+  if (!cocok.length) { box.style.display = 'none'; return; }
+
+  box.innerHTML = '';
+  cocok.forEach(n => {
+    const item = document.createElement('div');
+    item.textContent = n;               // textContent: aman dari karakter khusus
+    item.style.cssText = 'padding:8px 10px; font-size:14px; cursor:pointer;';
+    item.addEventListener('mousedown', e => {   // mousedown agar terpicu sebelum blur
+      e.preventDefault();
+      input.value = n;
+      box.style.display = 'none';
+    });
+    box.appendChild(item);
+  });
+  box.style.display = 'block';
+}
+
+document.getElementById('mentorInput').addEventListener('input', tampilkanSaranMentor);
+document.getElementById('mentorInput').addEventListener('blur', () => {
+  document.getElementById('mentorSaran').style.display = 'none';
+});
 
 function submitLaporan() {
   console.log("🟡 Memulai submitLaporan...");
