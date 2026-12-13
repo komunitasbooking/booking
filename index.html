@@ -2278,6 +2278,10 @@ function dbSelectType(el, val) {
       <label>Tanggal Lahir:</label>
       <input type="date" id="updTanggalLahir" class="modern-input" style="margin-bottom:12px;">
 
+      <label>📷 Foto Verifikasi Tanggal Lahir (KTP/KK/Kartu Pelajar):</label>
+      <input type="file" id="updFotoVerifikasi" accept="image/*" class="modern-input" style="margin-bottom:4px;">
+      <small style="display:block; margin-bottom:12px; font-size:11px; color:#999;">Kosongkan jika tidak ingin mengganti foto. Hanya dilihat admin.</small>
+
       <label>Hobi</label>
       <input type="text" id="updHobi" class="form-input modern-input" style="margin-bottom:12px;">
 
@@ -7381,7 +7385,7 @@ window.addEventListener('click', function(e){
   }
 });
 
-function simpanUpdateData() {
+async function simpanUpdateData() {   // <- tambah async
   if (!user || !user.nama) {
     alert("⚠️ Tidak ada user login.");
     return;
@@ -7402,6 +7406,23 @@ function simpanUpdateData() {
   btn.innerHTML = "⏳ Tunggu...";
   btn.disabled = true;
 
+  let fotoBase64 = "";
+  const fileFoto = document.getElementById("updFotoVerifikasi").files[0];
+  if (fileFoto) {
+    if (!fileFoto.type.startsWith("image/")) {
+      alert("⚠️ File harus berupa gambar.");
+      btn.innerHTML = teksAwal; btn.disabled = false;
+      return;
+    }
+    try {
+      fotoBase64 = await kompresFoto_(fileFoto);
+    } catch (e) {
+      alert("❌ " + e.message);
+      btn.innerHTML = teksAwal; btn.disabled = false;
+      return;
+    }
+  }
+
   const data = {
     nama: user.nama,
     pinLama: pinKonfirmasi,      // wajib dicek server
@@ -7410,7 +7431,8 @@ function simpanUpdateData() {
     wa: document.getElementById("updWA").value.trim(),
     alamat: document.getElementById("updAlamat").value.trim(),
     tanggalLahir: document.getElementById("updTanggalLahir").value || "",
-    hobi: document.getElementById("updHobi").value.trim()
+    hobi: document.getElementById("updHobi").value.trim(),
+    fotoBase64: fotoBase64        // <- tambah
   };
 
   gsRun
@@ -7420,6 +7442,7 @@ function simpanUpdateData() {
       btn.disabled = false;
       document.getElementById("updPINKonfirmasi").value = "";
       document.getElementById("updPIN").value = "";
+      document.getElementById("updFotoVerifikasi").value = "";
       closeModalUpdate();
     })
     .withFailureHandler(function(err) {
@@ -7431,7 +7454,26 @@ function simpanUpdateData() {
     .updateUserData(data);
 }
 
+function kompresFoto_(file, maksSisi = 1200, kualitas = 0.8) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const skala = Math.min(1, maksSisi / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * skala);
+      c.height = Math.round(img.height * skala);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', kualitas).split(',')[1]); // base64 tanpa prefix
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Foto tidak bisa dibaca')); };
+    img.src = url;
+  });
+}
+
 </script>
+
 <script>
 function tampilkanDaftar() {
   document.getElementById("loginDiv").style.display = "none";
