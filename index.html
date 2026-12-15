@@ -1707,7 +1707,7 @@ function cekStatusFoto() {
   const el = document.getElementById('fotoCek');
   el.textContent = '';
   gsRun
-    .withSuccessHandler(ada => { el.textContent = ada ? '✅ Sudah upload' : ''; })
+    .withSuccessHandler(ada => { el.textContent = ada ? '✅' : ''; })
     .withFailureHandler(err => console.error(err))
     .cekFotoVerifikasi(user.nama);
 }
