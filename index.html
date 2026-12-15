@@ -7362,6 +7362,8 @@ function openModalUpdate() {
     document.getElementById("updAlamat").value = data.alamat || "";
     document.getElementById("updTanggalLahir").value = data.tanggalLahir || "";
     document.getElementById("updHobi").value = data.hobi || "";
+    document.getElementById("updFotoVerifikasi").value = "";   // <- tambah
+    cekStatusFoto();                                            // <- tambah
 
     // 🔹 Sembunyikan loader
     document.getElementById("loader").style.display = "none";
@@ -7452,6 +7454,7 @@ async function simpanUpdateData() {   // <- tambah async
       document.getElementById("updPINKonfirmasi").value = "";
       document.getElementById("updPIN").value = "";
       document.getElementById("updFotoVerifikasi").value = "";
+      cekStatusFoto();                                          // <- tambah
       closeModalUpdate();
     })
     .withFailureHandler(function(err) {
