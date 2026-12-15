@@ -1702,6 +1702,15 @@ function bukaAfiliator() {
   }
   window.open("https://komunitasbooking.github.io/nexus-afiliator/?tkn=" + encodeURIComponent(sessionId), "_blank");
 }
+
+function cekStatusFoto() {
+  const el = document.getElementById('fotoCek');
+  el.textContent = '';
+  gsRun
+    .withSuccessHandler(ada => { el.textContent = ada ? '✅ Sudah upload' : ''; })
+    .withFailureHandler(err => console.error(err))
+    .cekFotoVerifikasi(user.nama);
+}
     
 function dbSelectType(el, val) {
   document.querySelectorAll('.db-type-option').forEach(o => o.classList.remove('active'));
@@ -2278,9 +2287,9 @@ function dbSelectType(el, val) {
       <label>Tanggal Lahir:</label>
       <input type="date" id="updTanggalLahir" class="modern-input" style="margin-bottom:12px;">
 
-      <label>📷 Verifikasi KTP/KK/Pelajar:</label>
-      <input type="file" id="updFotoVerifikasi" accept="image/*" class="modern-input" style="margin-bottom:4px;">
-      <small style="display:block; margin-bottom:12px; font-size:11px; color:#999;">Kosongkan jika tidak ingin mengganti foto. Hanya dilihat admin.</small>
+    <label>📷 Verifikasi KTP/KK/Pelajar: <span id="fotoCek" style="color:#27ae60; font-weight:600;"></span></label>
+    <input type="file" id="updFotoVerifikasi" accept="image/*" class="modern-input" style="margin-bottom:4px;">
+    <small style="display:block; margin-bottom:12px; font-size:11px; color:#999;">Kosongkan jika tidak ingin mengganti foto</small>
 
       <label>Hobi</label>
       <input type="text" id="updHobi" class="form-input modern-input" style="margin-bottom:12px;">
