@@ -1711,6 +1711,33 @@ function cekStatusFoto() {
     .withFailureHandler(err => console.error(err))
     .cekFotoVerifikasi(user.nama);
 }
+
+const QRIS_STATIC = "00020101021126570011ID.DANA.WWW011893600915303718753602090371875360303UMI51440014ID.CO.QRIS.WWW0215ID10266441963330303UMI5204899953033605802ID5925Komunitas Booking, Servic6011Kab. Kendal6105513726304";
+
+function crc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function buatQrisDinamis(nominal) {
+  const amt = String(Math.round(nominal));
+  let s = QRIS_STATIC.slice(0, -4);                 // buang CRC lama (6304 tetap ikut di akhir)
+  s = s.replace("010211", "010212");                // statik -> dinamis
+  s = s.replace("5802ID", "54" + String(amt.length).padStart(2, "0") + amt + "5802ID");
+  return s + crc16(s);
+}
+
+function tampilQris(nominal) {
+  const box = document.getElementById("qrisCanvas");
+  box.innerHTML = "";
+  new QRCode(box, { text: buatQrisDinamis(nominal), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+}
     
 function dbSelectType(el, val) {
   document.querySelectorAll('.db-type-option').forEach(o => o.classList.remove('active'));
@@ -1838,28 +1865,8 @@ function dbSelectType(el, val) {
     <h2 id="qrisNominal" style="color:#10b981; margin:0 0 16px 0; font-size:26px; font-weight:800; letter-spacing:-0.5px;">Rp 0</h2>
 
     <!-- Wadah Gambar QRIS Responsif -->
-    <div style="
-         background:#f8fafc; 
-         padding:12px; 
-         border-radius:14px; 
-         border:1px solid #e2e8f0; 
-         margin-bottom:20px; 
-         display:inline-block;
-         box-sizing: border-box;
-         max-width: 100%;
-       ">
-      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhGef7tnjcsPBqTeZ2oLVzzZ1m-QtIQ85g-XcE3nv8ZDh0VfB8KPCT4JRZXQbKjrTdCb0mAVXozspyhQJJQ07YXU3YjFgrZErAVZJhtLC6XWMA69NyBeVF_DgkeZdaqCwmkdHUxdmC4pG1F3WFKGhhVX9T2pbN5tr4iIFJsS17WX_Q9wLlGmkz5J8C03XA/s1600/WhatsApp%20Image%202026-11-21%20at%2006.42.51.jpeg" 
-           alt="QRIS Komunitas Booking" 
-           style="
-             width: 100%;
-             max-width: 240px; /* Ukuran proporsional gambar QRIS */
-             height: auto; /* Tinggi otomatis agar aspek rasio struk gambar tidak gepeng */
-             aspect-ratio: 240 / 340;
-             display: block;
-             margin: 0 auto;
-             border-radius: 8px;
-           ">
-    </div>
+<div id="qrisCanvas" style="display:flex; justify-content:center; padding:8px; background:#fff; border-radius:8px;"></div>
+<div style="font-size:11px; color:#64748b; margin-top:6px;">Komunitas Booking, Kab. Kendal</div>
 
     <!-- Tombol aksi: Berjejer penuh dalam 1 baris horisontal yang seimbang -->
     <div style="display:flex; justify-content:space-between; gap:8px;">
@@ -3730,6 +3737,7 @@ function dbSelectType(el, val) {
   <!-- Bingkai tempat game dijalankan -->
   <iframe id="frameGameZtype" src="" style="width:100%; height:100%; border:none;"></iframe>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   // Definisikan variabel global di bagian paling atas skrip untuk melacak jendela game
   var jendelaGameZtype = null;
@@ -8265,6 +8273,7 @@ function lanjutTopUp() {
   document.getElementById("modalQRIS").style.display = "flex";
   document.getElementById("qrisNominal").innerText =
     "Rp " + nominalTransfer.toLocaleString();
+  tampilQris(nominalTransfer);   // ← tambahkan ini
 
   // Pasang event WA setelah tombol ada
   const btnWA = document.getElementById("btnWA");
