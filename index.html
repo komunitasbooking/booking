@@ -1727,7 +1727,7 @@ function crc16(str) {
 
 function buatQrisDinamis(nominal) {
   const amt = String(Math.round(nominal));
-  let s = QRIS_STATIC.slice(0, -4);                 // buang CRC lama (6304 tetap ikut di akhir)
+  let s = QRIS_STATIC;                              // sudah berakhir di "6304", tanpa CRC
   s = s.replace("010211", "010212");                // statik -> dinamis
   s = s.replace("5802ID", "54" + String(amt.length).padStart(2, "0") + amt + "5802ID");
   return s + crc16(s);
