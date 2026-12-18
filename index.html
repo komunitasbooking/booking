@@ -1703,6 +1703,15 @@ function bukaAfiliator() {
   window.open("https://komunitasbooking.github.io/nexus-afiliator/?tkn=" + encodeURIComponent(sessionId), "_blank");
 }
 
+function bukaIuran() {
+  const sessionId = (SESSION_USER && SESSION_USER.sessionId) || localStorage.getItem("sessionId");
+  if (!sessionId) {
+    alert("Sesi tidak ditemukan, silakan login ulang.");
+    return;
+  }
+  window.open("https://komunitasbooking.github.io/iuran/?tkn=" + encodeURIComponent(sessionId), "_blank");
+}
+
 function cekStatusFoto() {
   const el = document.getElementById('fotoCek');
   el.textContent = '';
@@ -3140,28 +3149,38 @@ function dbSelectType(el, val) {
 </a>
 </h2>
 
-
-        <!-- Tombol-spin roda privilege -->
-    <!-- Tombol-spin roda privilege -->
+  <!-- Spin Privilege + Iuran berdampingan -->
+  <div style="display:flex; gap:6px; width:100%; margin-bottom:10px;">
     <a href="#" onclick="bukaSpin(); return false;" style="
-      display:flex;
-      justify-content:center;
-      align-items:center;
+      flex:1;
+      display:flex; justify-content:center; align-items:center;
       background:linear-gradient(135deg,#9b59b6,#8e44ad);
-      color:white;
-      font-weight:bold;
-      text-decoration:none;
-      padding:10px 10px;
-      border-radius:12px;
+      color:white; font-weight:bold; text-decoration:none;
+      padding:10px 4px; border-radius:12px;
       box-shadow:0 4px 12px rgba(0,0,0,0.25);
-      transition: all 0.2s ease;
-      width:100%;
+      transition:all 0.2s ease;
       box-sizing:border-box;
-      margin-bottom: 10px;
-      font-size: clamp(13px, 3.5vw, 16px); /* Font menyusut */
+      font-size:clamp(12px, 3.3vw, 16px);
+      white-space:nowrap;
     ">
       🎡 Spin Privilege
     </a>
+
+    <a href="#" onclick="bukaIuran(); return false;" style="
+      flex:1;
+      display:flex; justify-content:center; align-items:center;
+      background:linear-gradient(135deg,#27ae60,#1f4d1f);
+      color:white; font-weight:bold; text-decoration:none;
+      padding:10px 4px; border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.25);
+      transition:all 0.2s ease;
+      box-sizing:border-box;
+      font-size:clamp(12px, 3.3vw, 16px);
+      white-space:nowrap;
+    ">
+      💰 Iuran
+    </a>
+  </div>
 
     <!-- Tombol-tombol Berjejer -->
     <div style="
