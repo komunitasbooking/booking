@@ -1712,6 +1712,15 @@ function bukaIuran() {
   window.open("https://komunitasbooking.github.io/iuran/?tkn=" + encodeURIComponent(sessionId), "_blank");
 }
 
+function bukaJalanKaki() {
+  const sessionId = (SESSION_USER && SESSION_USER.sessionId) || localStorage.getItem("sessionId");
+  if (!sessionId) {
+    alert("Sesi tidak ditemukan, silakan login ulang.");
+    return;
+  }
+  window.open("https://komunitasbooking.github.io/jalan/?tkn=" + encodeURIComponent(sessionId), "_blank");
+}
+
 function cekStatusFoto() {
   const el = document.getElementById('fotoCek');
   el.textContent = '';
@@ -3137,7 +3146,8 @@ function dbSelectType(el, val) {
 <h2 style="margin-top:0; font-size:24px; text-align:center;">
   <span onclick="prosesBukaGameZtype()" style="cursor:pointer; text-decoration:none;">
     🧝‍♂️
-  </span> Gelar
+  </span>
+  <span onclick="bukaJalanKaki()" style="cursor:pointer;" title="Jalan Kaki">Gelar</span>
 <!-- Ikon Bola Gelinding (Buka di Tab Baru) -->
 <a href="#" onclick="bukaGelindingBola(); return false;" style="text-decoration: none; font-size: 22px; cursor: pointer;" title="Gelinding Bola">
   ⚽
