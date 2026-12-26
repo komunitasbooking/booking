@@ -3157,87 +3157,114 @@ function dbSelectType(el, val) {
 </div>
 
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap');
+
   #medaliModal {
+    --bg:#0d0b1a; --card:#18152e; --line:#332d5c;
+    --cyan:#22e4ff; --pink:#ff3d9a; --text:#eeecff; --dim:#9d98c4;
     position:fixed; inset:0; z-index:9999;
     justify-content:center; align-items:center;
-    background:rgba(15,23,42,.6);
-    backdrop-filter:blur(4px);
-    font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:rgba(5,4,12,.82); backdrop-filter:blur(6px);
+    font-family:'Chakra Petch', system-ui, sans-serif;
     animation:mmFade .2s ease;
   }
   #medaliModal * { box-sizing:border-box; }
+  #medaliModal button { font-family:inherit; cursor:pointer; }
 
+  /* Panel dengan bingkai neon */
   #medaliModal .mm-panel {
     width:92%; max-width:460px; max-height:88vh;
     display:flex; flex-direction:column; overflow:hidden;
-    background:#fff; color:#1e293b;
-    border-radius:20px;
-    box-shadow:0 24px 60px rgba(15,23,42,.35);
-    animation:mmUp .25s ease;
+    color:var(--text); border:2px solid transparent; border-radius:22px;
+    background:linear-gradient(var(--bg),var(--bg)) padding-box,
+               linear-gradient(140deg,var(--cyan),#7b4dff 50%,var(--pink)) border-box;
+    box-shadow:0 0 36px rgba(123,77,255,.45);
+    animation:mmUp .3s cubic-bezier(.2,.9,.3,1.2);
   }
 
   /* Header */
-  #medaliModal .mm-head { background:#17233f; color:#fff; padding:16px 18px 18px; }
+  #medaliModal .mm-head {
+    padding:16px 18px 18px;
+    background:radial-gradient(circle at 0 0, rgba(34,228,255,.18), transparent 55%),
+               radial-gradient(circle at 100% 0, rgba(255,61,154,.2), transparent 55%);
+  }
   #medaliModal .mm-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
   #medaliModal h2 { margin:0; }
-  #medaliModal button { font-family:inherit; cursor:pointer; }
   #medaliModal .mm-title {
-    background:none; border:0; padding:0; color:#f4d37a;
-    font:700 24px Georgia, "Times New Roman", serif;
+    background:none; border:0; padding:0; color:#fff;
+    font-size:28px; font-weight:700;
+    text-shadow:0 0 14px var(--cyan);
   }
   #medaliModal .mm-icons { display:flex; gap:6px; }
   #medaliModal .mm-icons button {
-    width:36px; height:36px; border:0; border-radius:50%;
-    background:rgba(255,255,255,.1); color:#fff; font-size:17px;
+    width:36px; height:36px; border-radius:10px; font-size:17px;
+    background:var(--card); border:1px solid var(--line); color:var(--text);
   }
-  #medaliModal .mm-icons button:hover { background:rgba(255,255,255,.22); }
-  #medaliModal .mm-icons .mm-close { margin-left:6px; font-size:14px; }
+  #medaliModal .mm-icons button:hover { border-color:var(--cyan); box-shadow:0 0 12px var(--cyan); }
+  #medaliModal .mm-icons .mm-close { margin-left:6px; font-size:14px; color:var(--pink); }
 
-  /* Progress */
+  /* Bar XP bersegmen */
   #medaliModal .mm-progress-info {
     display:flex; justify-content:space-between;
-    margin:14px 0 6px; font-size:13px; color:#cbd5e1;
+    margin:16px 0 7px; font-size:13px; color:var(--dim);
   }
-  #totalGelar { color:#f4d37a; }
-  #medaliModal .mm-track { height:6px; border-radius:6px; overflow:hidden; background:rgba(255,255,255,.14); }
-  #progressGelar { height:100%; width:0%; background:linear-gradient(90deg,#d4a53f,#f4d37a); transition:width .5s; }
+  #totalGelar { color:var(--cyan); }
+  #medaliModal .mm-track {
+    height:12px; border-radius:3px; overflow:hidden; background:var(--card);
+    -webkit-mask:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 17px);
+            mask:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 17px);
+  }
+  #progressGelar {
+    height:100%; width:0%; transition:width .6s;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));
+  }
 
   /* Tombol aksi */
-  #medaliModal .mm-actions { padding:14px 18px; border-bottom:1px solid #e2e8f0; }
+  #medaliModal .mm-actions { padding:4px 18px 16px; border-bottom:1px solid var(--line); }
   #medaliModal .mm-spin {
-    width:100%; padding:12px; border:0; border-radius:12px;
-    background:#17233f; color:#f4d37a; font-weight:700; font-size:15px;
+    width:100%; padding:14px; border:0; color:#fff;
+    font-size:17px; font-weight:700;
+    background:linear-gradient(90deg,#7b4dff,var(--pink));
+    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
   }
-  #medaliModal .mm-menu { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  #medaliModal .mm-menu { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
   #medaliModal .mm-menu > * {
-    padding:10px 4px; border:1px solid #dbe1ea; border-radius:10px;
-    background:#fff; color:#1e293b; text-decoration:none; text-align:center;
-    font-size:clamp(12px,3.2vw,14px); font-weight:600; white-space:nowrap;
+    padding:11px 4px; border-radius:10px; text-align:center; text-decoration:none;
+    background:var(--card); border:1px solid var(--line); color:var(--text);
+    font-size:clamp(12px,3.2vw,14px); font-weight:700; white-space:nowrap;
   }
-  #medaliModal .mm-menu > *:hover { background:#f1f5f9; border-color:#d4a53f; }
-  #medaliModal .mm-spin:hover { filter:brightness(1.2); }
-  #medaliModal :focus-visible { outline:2px solid #d4a53f; outline-offset:2px; }
+  #medaliModal .mm-menu > *:hover { border-color:var(--cyan); box-shadow:0 0 12px rgba(34,228,255,.5); }
+  #medaliModal .mm-spin:hover { filter:brightness(1.15); }
+  #medaliModal .mm-spin:active, #medaliModal .mm-menu > *:active { transform:scale(.96); }
+  #medaliModal :focus-visible { outline:2px solid var(--cyan); outline-offset:-3px; }
 
-  /* Daftar gelar */
-  #medaliModal .mm-body { flex:1; min-height:0; overflow-y:auto; padding:18px; background:#f8fafc; }
+  /* Kartu gelar */
+  #medaliModal .mm-body {
+    flex:1; min-height:0; overflow-y:auto; padding:18px;
+    scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+  }
   #gelarList { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   #medaliModal .cardGelar {
-    position:relative; padding:14px 10px; text-align:center; cursor:pointer;
-    background:#fff; border:1px solid #e2e8f0; border-radius:14px;
-    font-weight:600; font-size:14px;
-    transition:border-color .2s, box-shadow .2s;
+    position:relative; padding:16px 10px; text-align:center; cursor:pointer;
+    color:var(--text); font-weight:700; font-size:14px;
+    background:linear-gradient(160deg,#241f47,var(--card));
+    border:1px solid var(--line); border-radius:14px;
+    transition:transform .2s, border-color .2s, box-shadow .2s;
   }
-  #medaliModal .cardGelar:hover { border-color:#d4a53f; box-shadow:0 6px 16px rgba(23,35,63,.1); }
+  #medaliModal .cardGelar:hover {
+    transform:translateY(-3px); border-color:var(--cyan);
+    box-shadow:0 0 18px rgba(34,228,255,.4);
+  }
   #medaliModal .badge {
     position:absolute; top:-8px; right:-6px;
-    min-width:26px; height:26px; padding:0 6px; border-radius:13px;
+    min-width:27px; height:27px; padding:0 6px; border-radius:8px;
     display:flex; justify-content:center; align-items:center;
-    background:#f4d37a; color:#17233f; font-size:12px; font-weight:700;
-    border:2px solid #fff;
+    background:var(--pink); color:#fff; font-size:13px; font-weight:700;
+    box-shadow:0 0 10px var(--pink);
   }
 
   @keyframes mmFade { from {opacity:0;} }
-  @keyframes mmUp { from {opacity:0; transform:translateY(16px);} }
+  @keyframes mmUp { from {opacity:0; transform:scale(.92) translateY(20px);} }
   @keyframes popIn { from {transform:scale(.5); opacity:0;} to {transform:scale(1); opacity:1;} }
   @media (prefers-reduced-motion:reduce) {
     #medaliModal, #medaliModal .mm-panel { animation:none; }
