@@ -9476,16 +9476,27 @@ function tampilkanAntrean(antrean, nama) {
 </script>
 
 <style>
-  #sqTabs { display:none; grid-template-columns:1fr 1fr; margin:0 18px; border-bottom:2px solid var(--line); }
-  #medaliModal #sqTabs button { padding:10px; border:0; background:none; color:var(--dim); font-weight:800; border-bottom:3px solid transparent; }
-  #medaliModal #sqTabs button[aria-selected="true"] { color:var(--a); border-bottom-color:var(--a); }
-  #squadPanel { display:none; font-size:13px; }
-  .sq-row { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--line); }
-  .sq-row > div { flex:1; min-width:0; overflow-wrap:anywhere; }
-  .sq-row small { display:block; color:var(--dim); }
-  .sq-mine { background:#eeefff; }
-  #medaliModal #squadPanel button { padding:7px 12px; border:1px solid var(--a); border-radius:10px; background:#fff; color:var(--a); font-weight:700; }
-  #squadPanel input { width:100%; padding:10px; margin-bottom:8px; border:1px solid var(--line); border-radius:10px; font-size:16px; }
+  #sqTabs { display:none; grid-template-columns:1fr 1fr; gap:4px; margin:0 18px 12px; padding:4px; background:#eef0fb; border-radius:14px; }
+  #medaliModal #sqTabs button { padding:9px; border:0; border-radius:11px; background:none; color:var(--dim); font-weight:800; }
+  #medaliModal #sqTabs button[aria-selected="true"] { background:#fff; color:var(--a); }
+  #squadPanel { display:none; font-size:14px; }
+  #squadPanel p { margin:0; }
+  .sq-stack { display:flex; flex-direction:column; gap:10px; }
+  .sq-av { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:14px 4px 14px 4px; background:var(--grad); color:#fff; font-weight:800; }
+  .sq-info { flex:1; min-width:0; text-align:left; overflow-wrap:anywhere; }
+  .sq-info small { display:block; color:var(--dim); font-weight:500; font-size:12px; }
+  .sq-line { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fff; border:1px solid var(--line); border-radius:14px; }
+  #medaliModal #squadPanel .sq-card { width:100%; color:var(--ink); font-size:14px; font-weight:700; }
+  #medaliModal #squadPanel .sq-mine { border:2px solid var(--a); background:#f1f1ff; }
+  .sq-rank { min-width:24px; color:var(--dim); font-size:13px; }
+  .sq-score { color:var(--a); font-weight:800; }
+  #squadPanel input { width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:12px; font-size:16px; }
+  #medaliModal #squadPanel .sq-btn { min-height:44px; padding:0 18px; border:1px solid transparent; border-radius:12px; background:var(--grad); color:#fff; font-weight:800; }
+  #medaliModal #squadPanel .sq-alt { background:#fff; color:var(--a); border-color:var(--a); }
+  #medaliModal #squadPanel .sq-red { background:#fff; color:#d12b55; border-color:#fbc4d1; }
+  #medaliModal #squadPanel .sq-small { min-height:34px; padding:0 12px; font-size:12px; }
+  #medaliModal #squadPanel .sq-back { align-self:flex-start; border:0; background:none; color:var(--a); font-weight:700; padding:4px 0; }
+  .sq-note { padding:12px; border-radius:12px; background:#fff7e6; border:1px solid #fbd9a5; text-align:center; }
 </style>
 
 <script>
@@ -9498,12 +9509,80 @@ function tampilkanAntrean(antrean, nama) {
   body.insertAdjacentHTML("beforeend", '<div id="squadPanel"></div>');
   const tabs = document.getElementById("sqTabs");
   const panel = document.getElementById("squadPanel");
-  let data, sibuk = false;
+  let data, buka = "", cari = "", formBuat = false, sibuk = false;
 
   const sid = () => (typeof SESSION_USER === "object" && SESSION_USER && SESSION_USER.sessionId) || localStorage.getItem("sessionId") || "";
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const tombol = (aksi, label, arg) => `<button type="button" data-aksi="${aksi}" data-arg="${esc(arg || "")}">${label}</button>`;
-  const biaya = n => n ? n + " menit" : "gratis";
+  const tombol = (aksi, label, arg, kelas) => `<button type="button" class="sq-btn ${kelas || ""}" data-aksi="${aksi}" data-arg="${esc(arg || "")}">${label}</button>`;
+  const avatar = n => `<span class="sq-av">${esc(String(n).charAt(0).toUpperCase())}</span>`;
+  const squadku = () => data.ranking.find(s => s.id === data.squadku);
+
+  function kartu(s, rank) {
+    const minta = s.id === data.squadku && data.permintaan.length;
+    return `<button type="button" class="sq-line sq-card ${s.id === data.squadku ? "sq-mine" : ""}" data-aksi="lihat" data-arg="${esc(s.id)}">
+      <span class="sq-rank">#${rank}</span>${avatar(s.nama)}
+      <span class="sq-info">${esc(s.nama)}<small>Kapten ${esc(s.kapten)}, ${s.anggota.length} anggota${minta ? ", " + minta + " pengajuan baru" : ""}</small></span>
+      <span class="sq-score">${s.skor}</span></button>`;
+  }
+
+  function isiDaftar() {
+    const q = cari.trim().toLowerCase();
+    const h = data.ranking.map((s, i) => (s.nama + " " + s.kapten).toLowerCase().includes(q) ? kartu(s, i + 1) : "").join("");
+    document.getElementById("sqList").innerHTML = h || `<p class="sq-note">${q ? "Squad tidak ditemukan" : "Belum ada squad. Buat yang pertama."}</p>`;
+  }
+
+  function daftar() {
+    let atas = "";
+    if (!data.squadku) {
+      const label = data.biayaBuat ? data.biayaBuat + " menit" : "Buat squad";
+      atas = formBuat
+        ? `<input id="sqNama" maxlength="20" placeholder="Nama squad baru">${tombol("buat", label)}${tombol("tutupForm", "Batal", "", "sq-alt")}`
+        : tombol("form", "+ Buat squad", "", "sq-alt");
+    }
+    panel.innerHTML = `<div class="sq-stack">${atas}
+      <input id="sqCari" type="search" placeholder="Cari squad atau kapten" value="${esc(cari)}">
+      <div class="sq-stack" id="sqList"></div></div>`;
+    isiDaftar();
+  }
+
+  function detail(s) {
+    const milik = s.id === data.squadku, kapten = milik && data.kapten;
+    let aksi;
+    if (milik) aksi = tombol("keluar", "Keluar squad", "", "sq-red");
+    else if (data.squadku) aksi = `<p class="sq-note">Tidak bisa masuk karena Anda masih di squad <b>${esc(squadku().nama)}</b>.</p>`;
+    else if (data.menungguSquad === s.id) aksi = `<p class="sq-note">Menunggu persetujuan kapten.</p>${tombol("batal", "Batalkan pengajuan", "", "sq-red")}`;
+    else if (data.menungguSquad) {
+      const lain = data.ranking.find(x => x.id === data.menungguSquad);
+      aksi = `<p class="sq-note">Batalkan dulu pengajuan Anda di squad <b>${esc(lain ? lain.nama : "lain")}</b>.</p>`;
+    } else aksi = tombol("ajukan", data.biayaMasuk ? data.biayaMasuk + " menit" : "Masuk", s.id);
+
+    const minta = kapten ? data.permintaan.map(n => `<div class="sq-line"><span class="sq-info">${esc(n)}<small>Ingin bergabung</small></span>
+      ${tombol("terima", "Terima", n, "sq-small")}${tombol("tolak", "Tolak", n, "sq-small sq-red")}</div>`).join("") : "";
+    const anggota = s.anggota.map(n => `<div class="sq-line">${avatar(n)}<span class="sq-info">${esc(n)}${n === s.kapten ? "<small>Kapten</small>" : ""}</span>
+      ${kapten && n !== s.kapten ? tombol("kapten", "Jadikan kapten", n, "sq-small sq-alt") : ""}</div>`).join("");
+
+    panel.innerHTML = `<div class="sq-stack">
+      <button type="button" class="sq-back" data-aksi="kembali">‹ Semua squad</button>
+      <div class="sq-line sq-mine">${avatar(s.nama)}<span class="sq-info"><b>${esc(s.nama)}</b><small>${s.anggota.length} anggota</small></span><span class="sq-score">${s.skor}</span></div>
+      ${minta}${anggota}${aksi}</div>`;
+  }
+
+  function gambar() {
+    const s = data.ranking.find(x => x.id === buka);
+    s ? detail(s) : daftar();
+  }
+
+  function gagal(e) {
+    sibuk = false;
+    panel.innerHTML = `<div class="sq-stack"><p class="sq-note">Gagal memuat squad: ${esc(e.message || e)}</p>${tombol("ulang", "Coba lagi")}</div>`;
+  }
+
+  function muat() {
+    buka = cari = "";
+    formBuat = false;
+    panel.textContent = "Memuat squad...";
+    gsRun.withSuccessHandler(d => { data = d; gambar(); }).withFailureHandler(gagal).squadData(sid());
+  }
 
   function pilih(tab) {
     const squad = tab === "squad";
@@ -9513,48 +9592,36 @@ function tampilkanAntrean(antrean, nama) {
     if (squad) muat();
   }
 
-  function gagal(e) { sibuk = false; panel.textContent = "Gagal memuat squad: " + (e.message || e); }
-
-  function muat() {
-    panel.textContent = "Memuat squad...";
-    gsRun.withSuccessHandler(d => { data = d; gambar(); }).withFailureHandler(gagal).squadData(sid());
-  }
-
-  function gambar() {
-    const d = data, saya = d.ranking.find(s => s.id === d.squadku);
-    let h = "";
-    if (saya) {
-      h += `<p><b>${esc(saya.nama)}</b> · kapten ${esc(saya.kapten)}</p>`;
-      h += d.permintaan.map(n => `<div class="sq-row"><div>${esc(n)}<small>ingin bergabung</small></div>${tombol("terima", "Terima", n)}${tombol("tolak", "Tolak", n)}</div>`).join("");
-      h += saya.anggota.map(n => `<div class="sq-row"><div>${esc(n)}</div>${d.kapten && n !== saya.kapten ? tombol("kapten", "Jadikan kapten", n) : ""}</div>`).join("");
-      h += `<p>${tombol("keluar", "Keluar squad")}</p>`;
-    } else if (d.menungguSquad) {
-      h += `<p>Pengajuan Anda menunggu kapten. ${tombol("batal", "Batalkan")}</p>`;
-    } else {
-      h += `<input id="sqNama" maxlength="20" placeholder="Nama squad baru">${tombol("buat", "Buat squad (" + biaya(d.biayaBuat) + ")")}`;
-    }
-    h += d.ranking.length ? d.ranking.map((s, i) => `
-      <div class="sq-row ${s.id === d.squadku ? "sq-mine" : ""}">
-        <b>#${i + 1}</b>
-        <div><b>${esc(s.nama)}</b><small>Kapten ${esc(s.kapten)}, ${s.anggota.length} anggota</small></div>
-        <b>${s.skor}</b>
-        ${!d.squadku && !d.menungguSquad ? tombol("ajukan", "Masuk (" + biaya(d.biayaMasuk) + ")", s.id) : ""}
-      </div>`).join("") : "<p>Belum ada squad. Buat yang pertama.</p>";
-    panel.innerHTML = h;
-  }
+  panel.addEventListener("input", e => {
+    if (e.target.id === "sqCari") { cari = e.target.value; isiDaftar(); }
+  });
 
   panel.addEventListener("click", e => {
     const b = e.target.closest("[data-aksi]");
     if (!b || sibuk) return;
     const aksi = b.dataset.aksi;
-    const arg = aksi === "buat" ? document.getElementById("sqNama").value : b.dataset.arg;
-    if (["buat", "ajukan", "keluar", "kapten"].includes(aksi) && !confirm(b.textContent + "?")) return;
+    let arg = b.dataset.arg;
+    if (aksi === "ulang") return muat();
+    if (aksi === "lihat" || aksi === "kembali") { buka = aksi === "lihat" ? arg : ""; return gambar(); }
+    if (aksi === "form" || aksi === "tutupForm") { formBuat = aksi === "form"; return gambar(); }
+    if (aksi === "buat") arg = document.getElementById("sqNama").value;
+
+    const tanya = {
+      buat: "Buat squad " + arg + (data.biayaBuat ? " dengan biaya " + data.biayaBuat + " menit" : "") + "?",
+      ajukan: "Ajukan masuk squad ini" + (data.biayaMasuk ? " dengan biaya " + data.biayaMasuk + " menit saat diterima" : "") + "?",
+      keluar: "Keluar dari squad?",
+      kapten: "Jadikan " + arg + " sebagai kapten?"
+    }[aksi];
+    if (tanya && !confirm(tanya)) return;
+
     sibuk = true;
     b.textContent = "Tunggu...";
     gsRun.withSuccessHandler(r => {
       sibuk = false;
       if (!r.ok) { alert(r.pesan); return gambar(); }
       data = r.data;
+      if (aksi === "buat") { buka = data.squadku; formBuat = false; }
+      if (aksi === "keluar") buka = "";
       gambar();
     }).withFailureHandler(gagal).squadAksi(sid(), aksi, arg);
   });
