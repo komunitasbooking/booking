@@ -9475,6 +9475,105 @@ function tampilkanAntrean(antrean, nama) {
     window.addEventListener('load', function () { setTimeout(cekPengumuman, 1500); });  
 </script>
 
+<style>
+  #sqTabs { display:none; grid-template-columns:1fr 1fr; margin:0 18px; border-bottom:2px solid var(--line); }
+  #medaliModal #sqTabs button { padding:10px; border:0; background:none; color:var(--dim); font-weight:800; border-bottom:3px solid transparent; }
+  #medaliModal #sqTabs button[aria-selected="true"] { color:var(--a); border-bottom-color:var(--a); }
+  #squadPanel { display:none; font-size:13px; }
+  .sq-row { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--line); }
+  .sq-row > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .sq-row small { display:block; color:var(--dim); }
+  .sq-mine { background:#eeefff; }
+  #medaliModal #squadPanel button { padding:7px 12px; border:1px solid var(--a); border-radius:10px; background:#fff; color:var(--a); font-weight:700; }
+  #squadPanel input { width:100%; padding:10px; margin-bottom:8px; border:1px solid var(--line); border-radius:10px; font-size:16px; }
+</style>
+
+<script>
+(function () {
+  const body = document.querySelector("#medaliModal .mm-body");
+  const gelar = document.getElementById("gelarList");
+  body.insertAdjacentHTML("beforebegin",
+    '<div id="sqTabs" role="tablist"><button type="button" role="tab" data-tab="booking">Booking</button>' +
+    '<button type="button" role="tab" data-tab="squad">Squad</button></div>');
+  body.insertAdjacentHTML("beforeend", '<div id="squadPanel"></div>');
+  const tabs = document.getElementById("sqTabs");
+  const panel = document.getElementById("squadPanel");
+  let data, sibuk = false;
+
+  const sid = () => (typeof SESSION_USER === "object" && SESSION_USER && SESSION_USER.sessionId) || localStorage.getItem("sessionId") || "";
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const tombol = (aksi, label, arg) => `<button type="button" data-aksi="${aksi}" data-arg="${esc(arg || "")}">${label}</button>`;
+  const biaya = n => n ? n + " menit" : "gratis";
+
+  function pilih(tab) {
+    const squad = tab === "squad";
+    gelar.style.display = squad ? "none" : "block";
+    panel.style.display = squad ? "block" : "none";
+    tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+    if (squad) muat();
+  }
+
+  function gagal(e) { sibuk = false; panel.textContent = "Gagal memuat squad: " + (e.message || e); }
+
+  function muat() {
+    panel.textContent = "Memuat squad...";
+    gsRun.withSuccessHandler(d => { data = d; gambar(); }).withFailureHandler(gagal).squadData(sid());
+  }
+
+  function gambar() {
+    const d = data, saya = d.ranking.find(s => s.id === d.squadku);
+    let h = "";
+    if (saya) {
+      h += `<p><b>${esc(saya.nama)}</b> · kapten ${esc(saya.kapten)}</p>`;
+      h += d.permintaan.map(n => `<div class="sq-row"><div>${esc(n)}<small>ingin bergabung</small></div>${tombol("terima", "Terima", n)}${tombol("tolak", "Tolak", n)}</div>`).join("");
+      h += saya.anggota.map(n => `<div class="sq-row"><div>${esc(n)}</div>${d.kapten && n !== saya.kapten ? tombol("kapten", "Jadikan kapten", n) : ""}</div>`).join("");
+      h += `<p>${tombol("keluar", "Keluar squad")}</p>`;
+    } else if (d.menungguSquad) {
+      h += `<p>Pengajuan Anda menunggu kapten. ${tombol("batal", "Batalkan")}</p>`;
+    } else {
+      h += `<input id="sqNama" maxlength="20" placeholder="Nama squad baru">${tombol("buat", "Buat squad (" + biaya(d.biayaBuat) + ")")}`;
+    }
+    h += d.ranking.length ? d.ranking.map((s, i) => `
+      <div class="sq-row ${s.id === d.squadku ? "sq-mine" : ""}">
+        <b>#${i + 1}</b>
+        <div><b>${esc(s.nama)}</b><small>Kapten ${esc(s.kapten)}, ${s.anggota.length} anggota</small></div>
+        <b>${s.skor}</b>
+        ${!d.squadku && !d.menungguSquad ? tombol("ajukan", "Masuk (" + biaya(d.biayaMasuk) + ")", s.id) : ""}
+      </div>`).join("") : "<p>Belum ada squad. Buat yang pertama.</p>";
+    panel.innerHTML = h;
+  }
+
+  panel.addEventListener("click", e => {
+    const b = e.target.closest("[data-aksi]");
+    if (!b || sibuk) return;
+    const aksi = b.dataset.aksi;
+    const arg = aksi === "buat" ? document.getElementById("sqNama").value : b.dataset.arg;
+    if (["buat", "ajukan", "keluar", "kapten"].includes(aksi) && !confirm(b.textContent + "?")) return;
+    sibuk = true;
+    b.textContent = "Tunggu...";
+    gsRun.withSuccessHandler(r => {
+      sibuk = false;
+      if (!r.ok) { alert(r.pesan); return gambar(); }
+      data = r.data;
+      gambar();
+    }).withFailureHandler(gagal).squadAksi(sid(), aksi, arg);
+  });
+
+  tabs.addEventListener("click", e => e.target.dataset.tab && pilih(e.target.dataset.tab));
+
+  // Bungkus fungsi lama, isinya tidak diubah
+  const leaderLama = window.showMedali;
+  window.showMedali = function (cb) { tabs.style.display = "grid"; pilih("booking"); leaderLama(cb); };
+  const gelarLama = window.openMedali;
+  window.openMedali = function () {
+    tabs.style.display = "none";
+    panel.style.display = "none";
+    gelar.style.display = "";
+    gelarLama();
+  };
+})();
+</script>
+
 <script>
 // Mendaftarkan File Service Worker Resmi
 if ('serviceWorker' in navigator) {
